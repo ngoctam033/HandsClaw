@@ -2,3 +2,5 @@ pydantic
 pyyaml
 openai
 python-telegram-bot
+python-dotenv
+

@@ -63,7 +63,52 @@ HandsClaw/
 
 ---
 
+## 🚀 Getting Started
+
+To run the HandsClaw simulator on your local machine:
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd HandsClaw
+   ```
+
+2. **Setup virtual environment**:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. **Configure the environment**:
+   Copy `.env.example` to `.env` and fill in your API keys:
+   ```bash
+   cp .env.example .env
+   # Edit .env and add your TELEGRAM_BOT_TOKEN and OPENAI_API_KEY
+   ```
+
+4. **Launch the simulator**:
+   ```bash
+   # Running the main entry point
+   python3 -m src.cli
+   
+   # Or specify a custom config and enable verbose logging
+   python3 -m src.cli --config config/agents.yaml --verbose
+   ```
+
+## ⚙️ Environment Configuration
+
+HandsClaw uses a `.env` file for secrets and backend settings. Key variables include:
+
+- `TELEGRAM_BOT_TOKEN`: Your bot token from Telegram's @BotFather.
+- `OPENAI_API_KEY`: Required for OpenAI-based agents.
+- `GEMINI_API_KEY`: Required for Google Gemini-based agents.
+- `LOG_LEVEL`: Set to `DEBUG`, `INFO`, `WARNING`, or `ERROR` (Default: `INFO`).
+
+---
+
 ## 📚 Documentation
+
 
 The technical documentation for HandsClaw is split into dedicated, in-depth architectural documents inside the `docs/` folder:
 
