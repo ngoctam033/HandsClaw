@@ -129,9 +129,24 @@ A concrete implementation of `SystemHandler` dedicated to ingesting and egressin
 
 ---
 
+### 4. `AgentLoader` (Dynamic Bootstrapper)
+The `AgentLoader` is responsible for parsing declarative YAML manifests and programmatically populating the `MessageBus` registry with functional `Agent` subscribers.
+
+**Reflection & Registry Mapping:**
+- It utilizes the `AGENT_REGISTRY` mapping located in `src/agents/__init__.py`.
+- This decouples the YAML configuration from physical class names, allowing for dynamic hot-swapping of agent logic without changing the core bootloader.
+
+**Parsing Logic:**
+1.  **Read & Parse**: Loads `config/agents.yaml`.
+2.  **Schema Transformation**: Translates internal YAML fields (e.g., `model_provider`) into structured logic dictionaries (`provider_type`) expected by the `Agent` and `LLMProvider` factory.
+3.  **Instantiation**: Loops through all departments, instantiating each active `Agent` and passing the singleton `MessageBus` reference.
+4.  **Auto-Registration**: As each `Agent` is instantiated, its constructor automatically executes `bus.register(...)`, making them instantly reachable.
+
+---
+
 ## Infrastructure as Code: Static Configuration Schema
 
-Agents are instantiated dynamically at boot time by parsing declarative YAML manifests:
+Agents are instantiated dynamically at boot time by parsing declarative YAML manifests (`config/agents.yaml`):
 
 ```yaml
 departments:
@@ -139,12 +154,14 @@ departments:
     agents:
       - name: Senior_Dev
         role: Primary Software Architect
-        model_provider: openai
+        agent_type: default     # Maps to Agent class via Registry
+        model_provider: openai  # Passed to LLMProvider Factory
         model_name: gpt-4o
         temperature: 0.2
         system_prompt: |
           You are a principal engineer in charge of writing Python code.
 ```
+
 
 This ensures the "Company" structure remains purely static while binding decoupled Agent subscriber logic securely to the central loop.
 

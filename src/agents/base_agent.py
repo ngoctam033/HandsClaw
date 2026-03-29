@@ -5,6 +5,8 @@ from src.core.bus import MessageBus
 from src.models.message import Message
 from src.providers.base_provider import LLMProvider
 
+from src.providers.factory import get_provider
+
 class Agent(BaseEntity, ABC):
     """
     Abstract Subscriber representing a single Worker in the HandsClaw simulator.
@@ -17,20 +19,40 @@ class Agent(BaseEntity, ABC):
         self.bus = bus
         self.topic_id = f"{department.lower()}.{name.lower()}"
         
+        # Initialize Provider
+        self.provider = self._bind_provider()
+
         # Auto-subscribe to the MessageBus Registry
         self.bus.register(self.topic_id, self.execute)
 
-    @abstractmethod
     async def execute(self, message: Message) -> None:
         """
-        The mandated asynchronous callback triggered by the MessageBus.
-        Must be implemented by concrete Agent classes.
+        The default asynchronous callback triggered by the MessageBus.
+        Processes incoming payload, generates response via LLM, and publishes back.
         """
-        pass
+        print(f"Agent [{self.name}]: Received message '{message.content}' from '{message.sender_id}'")
+        
+        # 1. Trigger Generation
+        response_text = await self.provider.generate(message.content)
+        
+        # 2. Create Response Message
+        response_message = Message(
+            sender_id=self.topic_id,
+            target_id=message.sender_id,
+            content=response_text,
+            metadata={
+                "reply_to": message.id,
+                "agent_role": self.role
+            }
+        )
+        
+        # 3. Publish back to the Bus
+        await self.bus.publish(response_message)
+        print(f"Agent [{self.name}]: Responded to '{message.sender_id}'")
 
     def _bind_provider(self) -> LLMProvider:
         """
         Dynamically initializes the exact LLM Provider wrapper based on config.
         """
-        # Logic to bind providers natively
-        pass
+        return get_provider(name=f"{self.name}_provider", config=self.config)
+

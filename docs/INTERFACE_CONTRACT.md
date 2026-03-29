@@ -60,8 +60,31 @@ async def handle(message: Message) -> None:
 
 ### 3. Agent Execution & Callback Chain
 
-- The `MessageBus` discovers a topic match and executes `await TargetAgent.handle(message)`.
-- The Target Agent evaluates `message.content`.
-- The Agent calls its designated Provider backend independently (e.g., OpenAI).
-- Upon generation completion, the Agent **does not return a value**. Instead, it generates a newly formatted `Message`.
-- The agent simply calls `await self.bus.publish(new_message)` with the `target_id` set back to the original `sender_id` establishing a deterministic, single-threaded response loop without hard locks.
+1.  **Subscription**: Upon initialization, an `Agent` registers its `topic_id` (e.g., `hr.recruiter.senior`) to the `MessageBus`.
+2.  **Dispatch**: The `MessageBus` discovers a topic match and executes `await TargetAgent.execute(message)`.
+3.  **Processing**:
+    -   The Agent evaluates `message.content`.
+    -   The Agent calls its designated `LLMProvider` (dynamic binding based on config).
+    -   The Provider performs asynchronous generation.
+4.  **Response Loop**:
+    -   Upon generation completion, the Agent creates a response `Message`.
+    -   The `sender_id` of the response is set to the Agent's `topic_id`.
+    -   The `target_id` of the response is set to the original `message.sender_id`.
+    -   The agent simple calls `await self.bus.publish(new_message)`.
+
+### 4. Message Flow Visualized
+
+```mermaid
+sequenceDiagram
+    participant B as MessageBus
+    participant A as Agent (Base/Concrete)
+    participant P as LLMProvider (OpenAI/Gemini/etc)
+
+    B->>A: execute(Message{content, sender_id: 'user.123'})
+    Note over A: Processing payload...
+    A->>P: generate(prompt)
+    P-->>A: returns 'Hello response!'
+    A->>B: publish(Message{content: 'Hello response!', target_id: 'user.123'})
+    Note over B: Dispatches back to original sender
+```
+
