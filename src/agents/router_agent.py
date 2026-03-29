@@ -19,7 +19,7 @@ class RouterAgent(Agent):
         """
         Intersects messages, determines the target topic via LLM, and re-publishes.
         """
-        print(f"Router [{self.name}]: Filtering incoming request from '{message.sender_id}'...")
+        logger.info(f"Router [{self.name}]: Intercepting message from '{message.sender_id}'...")
         
         # 1. Ask the LLM to classify the target topic
         # The system prompt in config/agents.yaml should define the possible topics.
@@ -33,7 +33,7 @@ class RouterAgent(Agent):
             if target_topic.startswith("text"):
                 target_topic = target_topic[4:].strip()
 
-        print(f"Router [{self.name}]: Intent classified as '{target_topic}'.")
+        logger.info(f"Router [{self.name}]: Intent classified as '{target_topic}'.")
 
         # 2. Check if the topic is valid (simple check or pass through)
         # We rely on the MessageBus to drop messages if the topic doesn't exist.
@@ -52,4 +52,4 @@ class RouterAgent(Agent):
         
         # 4. Publish the re-routed message
         await self.bus.publish(routed_message)
-        print(f"Router [{self.name}]: Successfully re-routed to '{target_topic}'.")
+        logger.info(f"Router [{self.name}]: Successfully re-routed message to '{target_topic}'")

@@ -36,7 +36,8 @@ The framework uses GitHub Actions (or similar) to automate code quality and depl
 
 HandsClaw implements a centralized logging strategy for all decoupled components.
 
-- **Standard Library `logging`**: Configured at the core to capture internal Bus events and Agent processing.
-- **Log Format**: `%(asctime)s - %(name)s - %(levelname)s - %(message)s`
+- **Standard Library `logging`**: Centralized setup via `src/utils/logger.py` to capture internal Bus events, Agent processing, and Interface status.
+- **Log Format**: `%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(funcName)s() - %(message)s`
+
 - **Telemetry**: Success and Failure metrics are tracked in the `metadata` of every `Message` object.
 - **Error Tracking**: `MessageBus.start()` wraps all dispatch calls in a generic `try...except` block, ensuring a single errant agent never crashes the entire company loop. Logs detail the specific Topic providing context during failure.

@@ -7,12 +7,7 @@ from dotenv import load_dotenv
 from src.core.bus import MessageBus
 from src.utils.loader import AgentLoader
 from src.handlers.telegram_interface import TelegramInterface
-
-def setup_logging(level=logging.INFO):
-    logging.basicConfig(
-        level=level,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    )
+from src.utils.logger import setup_logger
 
 async def main():
     # 1. Load Environment Variables
@@ -26,10 +21,11 @@ async def main():
     
     # 3. Setup Logging
     log_level = logging.DEBUG if args.verbose else logging.INFO
-    setup_logging(level=log_level)
+    setup_logger(level=log_level)
     logger = logging.getLogger("HandsClaw.CLI")
     
     logger.info("Starting HandsClaw Simulator...")
+
     
     # 4. Initialize Core Components
     bus = MessageBus()

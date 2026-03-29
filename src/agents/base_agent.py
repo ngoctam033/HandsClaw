@@ -1,11 +1,13 @@
 from abc import ABC, abstractmethod
+import logging
 from typing import Dict, Any
 from src.core.base import BaseEntity
 from src.core.bus import MessageBus
 from src.models.message import Message
 from src.providers.base_provider import LLMProvider
-
 from src.providers.factory import get_provider
+
+logger = logging.getLogger(__name__)
 
 class Agent(BaseEntity, ABC):
     """
@@ -30,7 +32,8 @@ class Agent(BaseEntity, ABC):
         The default asynchronous callback triggered by the MessageBus.
         Processes incoming payload, generates response via LLM, and publishes back.
         """
-        print(f"Agent [{self.name}]: Received message '{message.content}' from '{message.sender_id}'")
+        logger.info(f"Agent [{self.name}] ({self.role}): Processing message from '{message.sender_id}'")
+        logger.debug(f"Payload: {message.content[:50]}...")
         
         # 1. Trigger Generation
         response_text = await self.provider.generate(message.content)
@@ -48,7 +51,7 @@ class Agent(BaseEntity, ABC):
         
         # 3. Publish back to the Bus
         await self.bus.publish(response_message)
-        print(f"Agent [{self.name}]: Responded to '{message.sender_id}'")
+        logger.info(f"Agent [{self.name}]: Successfully published response to '{message.sender_id}'")
 
     def _bind_provider(self) -> LLMProvider:
         """
