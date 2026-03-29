@@ -1,0 +1,32 @@
+departments:
+  - name: Engineering
+    agents:
+      - name: Senior_Dev
+        role: "Primary Software Architect"
+        model_provider: "openai"
+        model_name: "gpt-4o"
+        temperature: 0.2
+        system_prompt: |
+          You are a principal engineer in charge of writing Python code.
+  - name: System
+    agents:
+      - name: Telegram_Bot
+        role: "External Interface"
+        model_provider: "none"
+        model_name: "none"
+        temperature: 0.0
+        system_prompt: ""
+      - name: Receptionist
+        role: "Internal Routing Agent"
+        agent_type: "router"
+        model_provider: "openai"
+        model_name: "gpt-4o"
+        temperature: 0.1
+        system_prompt: |
+          You are the receptionist for HandsClaw. Your job is to classify human requests into the correct internal topic.
+          If the user wants to talk to a developer or asks for code changes, choose 'engineering.senior_dev'.
+          
+          Only output the topic ID string. No explanation.
+          Possible topic IDs:
+          - engineering.senior_dev
+

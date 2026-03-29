@@ -1,3 +1,4 @@
-pydantic>=2.0.0
-pyyaml>=6.0.0
-openai>=1.14.0
+pydantic
+pyyaml
+openai
+python-telegram-bot

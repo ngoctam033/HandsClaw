@@ -121,11 +121,22 @@ A template outlining what a "Worker" entails within the simulator, functioning f
   `self.bus.register(self.topic_id, self.execute)`
 - `execute(Message msg) async`: This is the mandated asynchronous callback. Any message matching the agent's topic routed through `dispatch()` will trigger this function.
 
-### 3. `TelegramInterface` (External Boundary)
-A concrete implementation of `SystemHandler` dedicated to ingesting and egressing data to external users.
-- Connects securely using pooling or webhooks via the `bot_token`.
-- Intercepts visual `Update` objects and maps them to strictly compliant `Message` events to `publish` onto the bus.
-- Subscribes mapping callbacks (via `route_traffic` or similar) to intercept generated responses meant for external transit, invoking `send_reply()`.
+### 3. `TelegramInterface` (Real Boundary)
+A concrete implementation of `SystemHandler` connecting the HandsClaw internal bus to the real Telegram Bot API.
+
+**Technical Integration:**
+- **Library**: `python-telegram-bot` (v20+ async).
+- **Polling**: Implements an asynchronous `Application` loop started via `start_polling()`.
+- **Ingress (`_on_receive_update`)**: 
+    - Intercepts raw `telegram.Update` objects.
+    - Extracts `chat_id` and `text`.
+    - Maps into a structured `Message` with `sender_id: telegram.chat.<chat_id>` and `target_id: system.receptionist`.
+    - Publishes to the `MessageBus`.
+- **Egress (`send_reply`)**:
+    - Subscribes to the wildcard topic `telegram.chat.*` via its parent `SystemHandler`.
+    - When a message for a specific chat ID (e.g., `telegram.chat.12345`) arrives, the callback parses the ID from the topic string.
+    - Executes `bot.send_message()` to deliver the AI response to the real user.
+
 
 ---
 

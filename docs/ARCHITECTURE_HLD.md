@@ -51,6 +51,7 @@ flowchart TD
     TgBot["Telegram Bot Interface<br><i>(Publisher)</i>"]
     Bus{{"MessageBus / Mediator<br><i>(asyncio.Queue & Registry)</i>"}}
     
+    Router["SystemRouterAgent<br><i>(Receptionist)</i>"]
     AgentDev["Agent: Developer<br><i>(Subscriber)</i>"]
     AgentHR["Agent: HR Rep<br><i>(Subscriber)</i>"]
     HandleSys["System Handlers<br><i>(Subscriber)</i>"]
@@ -59,12 +60,14 @@ flowchart TD
     %% Routing logic
     TgBot -- "Publishes Message" --> Bus
     
+    Bus -. "Triggers Callback" .-> Router
+    Router -- "Classifies Topic & Re-publishes" --> Bus
+    
     Bus -. "Triggers Callback" .-> HandleSys
     Bus -. "Triggers Callback" .-> AgentDev
     Bus -. "Triggers Callback" .-> AgentHR
     
     AgentDev -- "Async API Req" --> API_LLM
-    
     AgentDev -- "Publishes Reply" --> Bus
     AgentHR -- "Publishes Reply" --> Bus
     HandleSys -- "Publishes Response"  --> Bus
@@ -73,7 +76,9 @@ flowchart TD
     
     %% Styling
     style Bus fill:#f9f,stroke:#333,stroke-width:2px
+    style Router fill:#bbf,stroke:#333,stroke-width:2px
 ```
+
 
 ### 2. Asynchronous Dispatch Sequence 
 
